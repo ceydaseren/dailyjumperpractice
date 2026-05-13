@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Timeline Jumper Practice | Timeline Jumpers</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@300;400;600&display=swap');
+
+  :root {
+    --cyan: #1cd6e7;
+    --magenta: #f62bd1;
+    --purple: #8051c8;
+    --amber: #f4a749;
+    --bg: #0a0a1f;
+    --mid: #15122e;
+    --card: rgba(30,26,62,0.6);
+    --border: rgba(255,255,255,0.08);
+    --glow-border: rgba(28,214,231,0.35);
+    --text: #f8f5ff;
+    --text-sec: rgba(248,245,255,0.72);
+    --gradient: linear-gradient(135deg, #1cd6e7, #8051c8, #f62bd1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── STARS ── */
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .star {
+    position: absolute; border-radius: 50%; background: #fff;
+    animation: twinkle var(--dur,3s) ease-in-out infinite var(--delay,0s); opacity: 0;
+  }
+  @keyframes twinkle {
+    0%,100% { opacity:0; transform:scale(0.8); }
+    50% { opacity:var(--op,0.6); transform:scale(1); }
+  }
+
+  /* ── COSMIC BG ── */
+  .cosmic-bg { position:fixed; inset:0; pointer-events:none; z-index:0; }
+  .cosmic-bg::before {
+    content:''; position:absolute; top:-20%; left:-10%; width:60%; height:60%;
+    background:radial-gradient(ellipse,rgba(28,214,231,0.07) 0%,transparent 70%);
+  }
+  .cosmic-bg::after {
+    content:''; position:absolute; bottom:-10%; right:-10%; width:55%; height:55%;
+    background:radial-gradient(ellipse,rgba(246,43,209,0.07) 0%,transparent 70%);
+  }
+  .cosmic-mid {
+    position:fixed; top:40%; left:30%; width:50%; height:50%;
+    background:radial-gradient(ellipse,rgba(128,81,200,0.06) 0%,transparent 70%);
+    pointer-events:none; z-index:0;
+  }
+
+  /* ── CURSOR ── */
+  .cursor-dot {
+    position:fixed; border-radius:50%; pointer-events:none; z-index:9999;
+    transform:translate(-50%,-50%); animation:dotFade 0.6s ease forwards;
+  }
+  @keyframes dotFade {
+    0% { opacity:0.9; transform:translate(-50%,-50%) scale(1); }
+    100% { opacity:0; transform:translate(-50%,-50%) scale(0.2); }
+  }
+  .cursor-sparkle {
+    position:fixed; pointer-events:none; z-index:9999; font-size:12px;
+    transform:translate(-50%,-50%); animation:sparkleFade 0.8s ease forwards;
+  }
+  @keyframes sparkleFade {
+    0% { opacity:1; transform:translate(-50%,-50%) scale(1); }
+    100% { opacity:0; transform:translate(-50%,-120%) scale(0.5); }
+  }
+  @keyframes tapRipple { from{transform:scale(0);opacity:1;} to{transform:scale(2.5);opacity:0;} }
+
+  /* ── LAYOUT ── */
+  .page-wrap { position:relative; z-index:1; }
+
+  /* ── INTENTION BLOCK ── */
+  .intention-block {
+    width:100%; padding:32px 40px; text-align:center;
+    position:relative; background:var(--mid);
+    border-bottom:1px solid var(--border); overflow:hidden;
+  }
+  .intention-block::after {
+    content:''; position:absolute; top:0; left:0; right:0;
+    height:2px; background:var(--gradient);
+  }
+  .phase-eyebrow {
+    font-family:'Inter',sans-serif; font-weight:600; font-size:10px;
+    letter-spacing:0.22em; text-transform:uppercase; color:var(--cyan);
+    margin-bottom:14px; text-shadow:0 0 12px rgba(28,214,231,0.7),0 0 24px rgba(28,214,231,0.3);
+  }
+  .intention-statement {
+    font-family:'Fraunces',serif; font-weight:700;
+    font-size:clamp(16px,3vw,20px); color:var(--text);
+    line-height:1.4; max-width:620px; margin:0 auto;
+  }
+  .intention-subtext {
+    font-family:'Inter',sans-serif; font-weight:600; font-size:9px;
+    letter-spacing:0.24em; text-transform:uppercase;
+    color:rgba(248,245,255,0.3); margin-top:14px;
+  }
+
+  /* ── MAIN CONTENT ── */
+  .main-content { max-width:720px; margin:0 auto; padding:0 24px 80px; }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    padding:52px 0 36px; border-bottom:1px solid var(--border);
+    margin-bottom:40px; opacity:0; animation:fadeUp 0.6s ease 0.1s forwards;
+  }
+  .page-eyebrow {
+    font-family:'Inter',sans-serif; font-weight:600; font-size:10px;
+    letter-spacing:0.22em; text-transform:uppercase; color:var(--text-sec);
+    margin-bottom:14px;
+  }
+  .page-title {
+    font-family:'Fraunces',serif; font-weight:700;
+    font-size:clamp(28px,5vw,40px); color:var(--text);
+    line-height:1.15; margin-bottom:12px;
+  }
+  .page-title .gradient-word {
+    background:var(--gradient); -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent; background-clip:text; font-style:italic;
+  }
+  .page-subtitle { font-family:'Inter',sans-serif; font-weight:300; font-size:15px; color:var(--text-sec); line-height:1.7; }
+
+  /* ── PROGRESS RING ── */
+  .progress-ring-wrap {
+    display:flex; align-items:center; gap:20px;
+    background:var(--card); backdrop-filter:blur(20px);
+    border:1px solid var(--border); border-radius:16px;
+    padding:20px 24px; margin-bottom:40px;
+    opacity:0; animation:fadeUp 0.6s ease 0.2s forwards;
+  }
+  .ring-svg { flex-shrink:0; }
+  .ring-track { fill:none; stroke:var(--border); stroke-width:4; }
+  .ring-fill { fill:none; stroke-width:4; stroke-linecap:round;
+    stroke:url(#ringGrad); transition:stroke-dashoffset 0.6s ease; transform:rotate(-90deg); transform-origin:50% 50%; }
+  .ring-label { font-family:'Fraunces',serif; font-weight:700; font-size:16px; fill:var(--text); text-anchor:middle; dominant-baseline:middle; }
+  .ring-meta { font-family:'Inter',sans-serif; }
+  .ring-count { font-weight:600; font-size:13px; color:var(--cyan); letter-spacing:0.06em; margin-bottom:4px; }
+  .ring-desc { font-weight:300; font-size:13px; color:var(--text-sec); line-height:1.5; }
+  .reset-btn {
+    margin-left:auto; flex-shrink:0;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:10px;
+    letter-spacing:0.14em; text-transform:uppercase;
+    background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.15);
+    color:rgba(248,245,255,0.4); padding:8px 16px; border-radius:30px;
+    cursor:pointer; transition:all 0.2s;
+  }
+  .reset-btn:hover { background:rgba(255,255,255,0.08); color:var(--text-sec); border-color:rgba(255,255,255,0.3); }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-family:'Inter',sans-serif; font-weight:600; font-size:9px;
+    letter-spacing:0.24em; text-transform:uppercase; color:var(--cyan);
+    margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);
+  }
+
+  /* ── CHECKLIST SECTION ── */
+  .checklist-section {
+    margin-bottom:40px; opacity:0; animation:fadeUp 0.6s ease forwards;
+  }
+  .checklist-section:nth-child(1) { animation-delay:0.3s; }
+  .checklist-section:nth-child(2) { animation-delay:0.4s; }
+  .checklist-section:nth-child(3) { animation-delay:0.5s; }
+  .checklist-section:nth-child(4) { animation-delay:0.6s; }
+  .checklist-section:nth-child(5) { animation-delay:0.7s; }
+
+  /* ── CHECKLIST ITEM ── */
+  .checklist-item {
+    display:flex; align-items:flex-start; gap:14px;
+    padding:16px 20px; margin-bottom:8px;
+    background:var(--card); backdrop-filter:blur(20px);
+    border:1px solid var(--border); border-radius:12px;
+    cursor:pointer; user-select:none;
+    transition:border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    position:relative; overflow:hidden;
+  }
+  .checklist-item::before {
+    content:''; position:absolute; inset:0; border-radius:12px;
+    background:var(--gradient); opacity:0; transition:opacity 0.3s;
+  }
+  .checklist-item:hover { border-color:rgba(28,214,231,0.3); box-shadow:0 0 16px rgba(28,214,231,0.06); }
+  .checklist-item.checked { border-color:rgba(28,214,231,0.4); background:rgba(28,214,231,0.06); }
+  .checklist-item.checked::before { opacity:0.04; }
+
+  .check-box {
+    width:22px; height:22px; border-radius:6px; flex-shrink:0; margin-top:1px;
+    border:1.5px solid rgba(255,255,255,0.2);
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s; background:rgba(10,10,31,0.5);
+  }
+  .checklist-item.checked .check-box {
+    background:var(--cyan); border-color:var(--cyan);
+    box-shadow:0 0 12px rgba(28,214,231,0.5);
+  }
+  .check-icon {
+    opacity:0; transform:scale(0.4); transition:all 0.2s;
+  }
+  .checklist-item.checked .check-icon { opacity:1; transform:scale(1); }
+
+  .item-content { flex:1; position:relative; }
+  .item-title {
+    font-family:'Inter',sans-serif; font-weight:600; font-size:14px;
+    color:var(--text); line-height:1.4; margin-bottom:3px;
+    transition:color 0.2s;
+  }
+  .checklist-item.checked .item-title { color:var(--cyan); }
+  .item-note {
+    font-family:'Inter',sans-serif; font-weight:400; font-size:12px;
+    color:rgba(248,245,255,0.65); line-height:1.6;
+  }
+
+  /* ── REMEMBER ITEMS (no checkbox) ── */
+  .remember-item {
+    display:flex; align-items:flex-start; gap:14px;
+    padding:16px 20px; margin-bottom:8px;
+    background:rgba(128,81,200,0.07); backdrop-filter:blur(20px);
+    border:1px solid rgba(128,81,200,0.22); border-radius:12px;
+  }
+  .remember-dot {
+    width:6px; height:6px; border-radius:50%; flex-shrink:0; margin-top:6px;
+    background:var(--purple); box-shadow:0 0 8px rgba(128,81,200,0.6);
+  }
+  .remember-item .item-title { color:rgba(248,245,255,0.85); }
+
+  /* ── COMPLETION CARD ── */
+  .completion-card {
+    display:none; background:var(--card); backdrop-filter:blur(20px);
+    border:1px solid rgba(28,214,231,0.3); border-radius:16px;
+    padding:32px; text-align:center; margin-bottom:40px;
+    box-shadow:0 0 40px rgba(28,214,231,0.1);
+  }
+  .completion-card.visible { display:block; animation:fadeUp 0.5s ease forwards; }
+  .completion-ring { font-size:36px; margin-bottom:12px; }
+  .completion-title {
+    font-family:'Fraunces',serif; font-weight:700; font-size:22px;
+    color:var(--text); margin-bottom:8px;
+  }
+  .completion-sub {
+    font-family:'Inter',sans-serif; font-weight:300; font-size:14px;
+    color:var(--text-sec); line-height:1.6;
+  }
+
+  /* ── COMMUNITY CALLOUT ── */
+  .community-callout {
+    background: linear-gradient(135deg, rgba(246,43,209,0.07), rgba(128,81,200,0.09), rgba(28,214,231,0.06));
+    border: 1px solid rgba(246,43,209,0.35);
+    border-radius: 16px; padding: 28px 32px; margin-bottom: 24px;
+    box-shadow: 0 0 32px rgba(246,43,209,0.08), 0 0 64px rgba(128,81,200,0.07);
+  }
+  .community-callout-eyebrow {
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 9px;
+    letter-spacing: 0.24em; text-transform: uppercase; color: var(--magenta);
+    margin-bottom: 12px; padding-bottom: 12px;
+    border-bottom: 1px solid rgba(246,43,209,0.2);
+    text-shadow: 0 0 12px rgba(246,43,209,0.5);
+  }
+  .community-callout-text {
+    font-family: 'Inter', sans-serif; font-weight: 400; font-size: 14px;
+    color: rgba(248,245,255,0.82); line-height: 1.8;
+  }
+  .community-callout-text .highlight-purple { color: var(--purple); font-weight: 600; }
+  .community-callout-text .highlight-amber { color: var(--amber); font-weight: 600; }
+
+  /* ── FOOTER ── */
+  .footer-stack { margin-top:20px; display:flex; flex-direction:column; gap:12px; }
+  .btn-skool {
+    display:block; width:100%; padding:18px 24px;
+    background:rgba(255,255,255,0.04); color:rgba(255,255,255,0.9);
+    border:1px solid rgba(255,255,255,0.6); font-family:'Inter',sans-serif;
+    font-weight:600; font-size:12px; letter-spacing:0.16em; text-transform:uppercase;
+    text-align:center; text-decoration:none; border-radius:30px; transition:all 0.2s;
+  }
+  .btn-skool:hover { background:rgba(255,255,255,0.09); border-color:#fff; }
+
+  .copyright { text-align:center; padding:32px 24px; font-family:'Inter',sans-serif; font-weight:300; font-size:11px; letter-spacing:0.08em; color:rgba(248,245,255,0.25); border-top:1px solid var(--border); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px);} to{opacity:1;transform:translateY(0);} }
+
+  @media (max-width:600px) {
+    .page-header { padding:36px 0 24px; }
+    .progress-ring-wrap { flex-wrap:wrap; }
+    .reset-btn { margin-left:0; }
+    .checklist-item { padding:14px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="cosmic-bg"></div>
+<div class="cosmic-mid"></div>
+
+<div class="page-wrap">
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div class="page-eyebrow">Your Daily Practice</div>
+      <h1 class="page-title">Daily <span class="gradient-word">Timeline Jumper</span> Practice</h1>
+      <p class="page-subtitle">Work through this list each day to stabilize your timeline. Not every item needs to happen in one sitting. What matters is consistency.</p>
+    </div>
+
+    <!-- PROGRESS RING -->
+    <div class="progress-ring-wrap" id="progressWrap">
+      <svg class="ring-svg" width="60" height="60" viewBox="0 0 60 60">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1cd6e7"/>
+            <stop offset="50%" stop-color="#8051c8"/>
+            <stop offset="100%" stop-color="#f62bd1"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-track" cx="30" cy="30" r="26"/>
+        <circle class="ring-fill" id="ringFill" cx="30" cy="30" r="26"
+          stroke-dasharray="163.36" stroke-dashoffset="163.36"/>
+        <text class="ring-label" x="30" y="30" id="ringText">0</text>
+      </svg>
+      <div class="ring-meta">
+        <div class="ring-count" id="ringCount">0 of 5 complete</div>
+        <div class="ring-desc">Tap each item as you complete it. Your progress resets each day.</div>
+      </div>
+      <button class="reset-btn" onclick="resetAll()">Reset</button>
+    </div>
+
+    <!-- COMPLETION CARD -->
+    <div class="completion-card" id="completionCard">
+      <div class="completion-ring">✦</div>
+      <div class="completion-title">Practice Complete</div>
+      <div class="completion-sub">You have held the frequency today. Come back tomorrow and do it again. This is how timelines shift.</div>
+    </div>
+
+    <!-- SECTION 1: ENERGY CLEARING -->
+    <div class="checklist-section">
+      <div class="section-label">Energy Clearing</div>
+
+      <div class="checklist-item" onclick="toggle(this)" data-id="clear-energy">
+        <div class="check-box">
+          <svg class="check-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <polyline points="2,6 5,9 10,3" stroke="#0a0a1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="item-content">
+          <div class="item-title">Clear your energy</div>
+          <div class="item-note">Follow the process: stabilize in higher light · soften your breathing · call forward your Higher Self · request to receive higher-dimensional frequencies · visualize the rainbow energy moving through you from your crown downward into your body, all of your cells and your energy field.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SECTION 2: STABILIZATION -->
+    <div class="checklist-section">
+      <div class="section-label">Stabilization</div>
+
+      <div class="checklist-item" onclick="toggle(this)" data-id="visual-anchor">
+        <div class="check-box">
+          <svg class="check-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <polyline points="2,6 5,9 10,3" stroke="#0a0a1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="item-content">
+          <div class="item-title">Visualize your visual anchor</div>
+          <div class="item-note">Morning and night. Step into the life beyond your anchor point and feel it as already real.</div>
+        </div>
+      </div>
+
+      <div class="checklist-item" onclick="toggle(this)" data-id="evidence">
+        <div class="check-box">
+          <svg class="check-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <polyline points="2,6 5,9 10,3" stroke="#0a0a1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="item-content">
+          <div class="item-title">Collect new evidence</div>
+          <div class="item-note">Daily or weekly. Note anything that confirms your new timeline is coming into form.</div>
+        </div>
+      </div>
+
+      <div class="checklist-item" onclick="toggle(this)" data-id="rhythms">
+        <div class="check-box">
+          <svg class="check-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <polyline points="2,6 5,9 10,3" stroke="#0a0a1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="item-content">
+          <div class="item-title">Tend to your daily non-negotiables</div>
+          <div class="item-note">The rhythms and practices you committed to in Step 9. Do them today.</div>
+        </div>
+      </div>
+
+      <div class="checklist-item" onclick="toggle(this)" data-id="decisions">
+        <div class="check-box">
+          <svg class="check-icon" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <polyline points="2,6 5,9 10,3" stroke="#0a0a1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="item-content">
+          <div class="item-title">Make decisions by remembering</div>
+          <div class="item-note">Before each significant choice, step into the life beyond your anchor point, look back, and remember what you chose.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SECTION 3: REMEMBER -->
+    <div class="checklist-section">
+      <div class="section-label">Remember</div>
+
+      <div class="remember-item">
+        <div class="remember-dot"></div>
+        <div class="item-content">
+          <div class="item-title">Tend to your nervous system</div>
+          <div class="item-note">Whatever supports regulation for you. Movement, stillness, nature, sound.</div>
+        </div>
+      </div>
+
+      <div class="remember-item">
+        <div class="remember-dot"></div>
+        <div class="item-content">
+          <div class="item-title">Reframe old evidence</div>
+          <div class="item-note">"This represents an old timeline losing momentum. The timeline I am on energetically is still coming into physical form."</div>
+        </div>
+      </div>
+
+      <div class="remember-item">
+        <div class="remember-dot"></div>
+        <div class="item-content">
+          <div class="item-title">Identify where you are experiencing resistance</div>
+          <div class="item-note">Name it. Resistance is information, not a stop sign. Notice it without judgment.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- COMMUNITY CALLOUT -->
+    <div class="community-callout">
+      <div class="community-callout-eyebrow">You Are Not Doing This Alone</div>
+      <p class="community-callout-text">If you are running into resistance, feeling stuck, or need support as you stabilize, <span class="highlight-purple">bring it to the community</span>. That is exactly what we are there for. And if you need tools to help you move through what comes up, head to the <span class="highlight-amber">Stabilization Tools module</span> where everything you need is waiting. You do not need to figure it out on your own.</p>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer-stack">
+      <a href="https://www.skool.com/timeline-jumpers-9976/classroom" target="_blank" class="btn-skool">Take Me Back to Skool</a>
+    </div>
+
+  </div><!-- /main-content -->
+
+  <div class="copyright">© 2026 Ceyda Seren. All rights reserved.</div>
+
+</div><!-- /page-wrap -->
+
+<script>
+  // ── STARS ──
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${2+Math.random()*4}s;--delay:${Math.random()*4}s;--op:${0.3+Math.random()*0.6};`;
+    starsEl.appendChild(s);
+  }
+
+  // ── CURSOR TRAIL — desktop only ──
+  if (!('ontouchstart' in window)) {
+    const colors = ['#1cd6e7','#8051c8','#f62bd1','#f4a749'];
+    let moveCount = 0;
+    document.addEventListener('mousemove', e => {
+      moveCount++;
+      const dot = document.createElement('div');
+      dot.className = 'cursor-dot';
+      const size = 4 + Math.random() * 4;
+      const color = colors[Math.floor(Math.random()*colors.length)];
+      dot.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${size}px;height:${size}px;background:${color};box-shadow:0 0 6px ${color};`;
+      document.body.appendChild(dot);
+      setTimeout(() => dot.remove(), 600);
+      if (moveCount % 15 === 0) {
+        const spark = document.createElement('div');
+        spark.className = 'cursor-sparkle';
+        spark.textContent = '✦';
+        spark.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;color:${color};`;
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), 800);
+      }
+    });
+  }
+
+  // ── TAP RIPPLE — mobile only ──
+  if ('ontouchstart' in window) {
+    document.addEventListener('touchstart', e => {
+      const t = e.touches[0];
+      const r = document.createElement('div');
+      r.style.cssText = `position:fixed;left:${t.clientX-30}px;top:${t.clientY-30}px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,rgba(28,214,231,0.45) 0%,transparent 70%);pointer-events:none;z-index:9999;transform:scale(0);animation:tapRipple 0.5s ease forwards;`;
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 500);
+    }, { passive: true });
+  }
+
+  // ── CHECKLIST STATE ──
+  const STORAGE_KEY = 'tj_daily_practice';
+  const TOTAL = 5;
+
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return {};
+      const data = JSON.parse(raw);
+      if (data.date !== getTodayKey()) return {};
+      return data.checked || {};
+    } catch { return {}; }
+  }
+
+  function saveState(checked) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ date: getTodayKey(), checked }));
+    } catch {}
+  }
+
+  let checkedState = loadState();
+
+  function toggle(el) {
+    const id = el.dataset.id;
+    if (checkedState[id]) {
+      delete checkedState[id];
+      el.classList.remove('checked');
+    } else {
+      checkedState[id] = true;
+      el.classList.add('checked');
+    }
+    saveState(checkedState);
+    updateProgress();
+  }
+
+  function resetAll() {
+    checkedState = {};
+    saveState(checkedState);
+    document.querySelectorAll('.checklist-item').forEach(el => el.classList.remove('checked'));
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const count = Object.keys(checkedState).length;
+    const pct = count / TOTAL;
+    const circumference = 163.36;
+    const offset = circumference - (pct * circumference);
+    document.getElementById('ringFill').style.strokeDashoffset = offset;
+    document.getElementById('ringText').textContent = count;
+    document.getElementById('ringCount').textContent = `${count} of ${TOTAL} complete`;
+    const card = document.getElementById('completionCard');
+    if (count === TOTAL) {
+      card.classList.add('visible');
+      card.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    } else {
+      card.classList.remove('visible');
+    }
+  }
+
+  // ── RESTORE STATE ON LOAD ──
+  document.querySelectorAll('.checklist-item').forEach(el => {
+    if (checkedState[el.dataset.id]) el.classList.add('checked');
+  });
+  updateProgress();
+</script>
+</body>
+</html>
